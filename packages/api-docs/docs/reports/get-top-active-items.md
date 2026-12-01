@@ -26,9 +26,7 @@ Get top active items
       // list of occurrence counts in the past 24 hours. Oldest first.
       "counts": [12, 10, 7, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 8, 5, 6]
     },
-    {
-      /* more elements ... */
-    }
+    {/* more elements ... */}
   ]
 }
 ```

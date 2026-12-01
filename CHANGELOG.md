@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Development tooling moves to Vite Plus 1.8 and Vitest 5.1. Vite Plus needs Node 22.18 or newer.
+
+### Security
+
+- Standalone binaries no longer load `bunfig.toml` from the directory they run in. A `preload` entry there could run code.
+- Vite Plus 1.8 and Vitest 5.1 resolve the open Dependabot alerts for those two packages.
+
 ## 0.3.0 — 2026-11-09
 
 ### Added
