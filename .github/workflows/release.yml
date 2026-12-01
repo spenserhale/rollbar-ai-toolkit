@@ -51,6 +51,7 @@ jobs:
           mkdir -p dist
           bun build packages/cli/src/bin.ts \
             --compile \
+            --no-compile-autoload-bunfig \
             --minify \
             --target=${{ matrix.target }} \
             --outfile dist/rollbar-${{ matrix.suffix }}
@@ -59,6 +60,7 @@ jobs:
         run: |
           bun build packages/mcp/src/index.ts \
             --compile \
+            --no-compile-autoload-bunfig \
             --minify \
             --target=${{ matrix.target }} \
             --outfile dist/rollbar-mcp-${{ matrix.suffix }} \
