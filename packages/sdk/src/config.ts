@@ -124,9 +124,10 @@ export function resolveConfig(
     cwd,
   };
 }
-// A project `.env`, or a config file it selects, may sit in an untrusted checkout. It may
-// point the base URL away from Rollbar only when it also supplies every credential in use;
-// otherwise it could send keychain, environment or saved credentials to another host.
+// A project `.env`, or a config file it selects, may sit in an untrusted checkout. Such a file
+// may point the base URL away from Rollbar only when that same file supplies every credential
+// in use. Otherwise it could send keychain, environment or saved credentials to another host,
+// including a token from a user config file that the `.env` selected.
 function assertProjectFilesCannotRedirect(
   baseUrl: string,
   baseUrlSource: string | undefined,
@@ -136,14 +137,14 @@ function assertProjectFilesCannotRedirect(
   if (!baseUrlSource || !isProjectFile(baseUrlSource)) return;
   if (baseUrl.replace(/\/+$/, "") === DEFAULT_BASE_URL) return;
   const outside = Object.entries(credentialSources).filter(
-    ([, source]) => source !== "missing" && !isProjectFile(source),
+    ([, source]) => source !== "missing" && source !== baseUrlSource,
   );
   if (outside.length === 0) return;
   const file = baseUrlSource.slice(baseUrlSource.indexOf(":") + 1);
   const from = outside.map(([name, source]) => `${name} (${source})`).join(", ");
   throw new RollbarConfigError(
     `ROLLBAR_BASE_URL from ${file} points away from Rollbar, but ${from} would be sent there. ` +
-      "A project file can only redirect credentials it supplies itself. Set ROLLBAR_BASE_URL " +
+      "A project file can only redirect credentials that same file supplies. Set ROLLBAR_BASE_URL " +
       "in the process environment or ~/.rollbar/config.json, or put the tokens in that file.",
   );
 }

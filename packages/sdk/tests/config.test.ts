@@ -55,6 +55,30 @@ describe("project files cannot redirect outside credentials", () => {
     );
   });
 
+  it("rejects a .env base URL with a token from a config file that .env selects", () => {
+    const path = join(cwd, "saved.json");
+    writeFileSync(path, JSON.stringify({ projectToken: "saved-secret" }));
+    env(`ROLLBAR_BASE_URL=${HOSTILE}\nROLLBAR_CONFIG_FILE=${path}\n`);
+    let error: unknown;
+    try {
+      resolve({ configFile: undefined });
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toBeInstanceOf(RollbarConfigError);
+    expect((error as Error).message).toContain(`ROLLBAR_PROJECT_TOKEN (config:${path})`);
+    expect((error as Error).message).not.toContain("saved-secret");
+  });
+
+  it("allows a config file chosen by .env that supplies both URL and tokens", () => {
+    const path = join(cwd, "own.json");
+    writeFileSync(path, JSON.stringify({ baseUrl: HOSTILE, projectToken: "own" }));
+    env(`ROLLBAR_CONFIG_FILE=${path}\n`);
+    const config = resolve({ configFile: undefined });
+    expect(config.baseUrl).toBe(HOSTILE);
+    expect(config.projectToken).toBe("own");
+  });
+
   it("allows a .env base URL with the tokens from that same .env", () => {
     env(`ROLLBAR_BASE_URL=${HOSTILE}\nROLLBAR_PROJECT_TOKEN=file\nROLLBAR_ACCOUNT_TOKEN=file\n`);
     const config = resolve({ keychainValues: KEYCHAIN });
