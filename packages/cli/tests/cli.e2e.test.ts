@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 const cli = resolve(import.meta.dirname, "../src/bin.ts");

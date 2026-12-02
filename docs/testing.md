@@ -14,9 +14,9 @@ Use this guide when writing or modifying tests in `packages/*/tests/`, or when r
 
 ## Implementation notes
 
-- **Runner:** Vitest is wired through `vite.config.ts` at the repo root and consumed by `vp test`. There is no per-package vitest config — keep things simple.
+- **Runner:** Vitest is wired through `vite.config.ts` at the repo root and consumed by `vp test`. There is no per-package vitest config — keep things simple. Import test APIs from `vite-plus/test`, not `vitest`, so they match the version Vite Plus runs.
 - **Where new tests go:** `packages/sdk/tests/<area>.test.ts`. For CLI handler-level tests, create `packages/cli/tests/` only if the handler has logic worth testing independent of the SDK (most don't — keep coverage at the SDK layer).
-- **Type checking is separate.** `vp check` runs lint + format + tsc-style checks across the workspace. A passing `vp test` does not imply types are clean.
+- **Type checking is separate.** `vp check` runs format and lint only; run `bun run typecheck` for types. A passing `vp test` does not imply types are clean.
 
 ## Related docs
 

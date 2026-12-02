@@ -4,10 +4,12 @@ import { z } from "zod";
 // Configuration
 // ---------------------------------------------------------------------------
 
+export const DEFAULT_BASE_URL = "https://api.rollbar.com/api/1";
+
 export const RollbarConfigSchema = z.object({
   projectToken: z.string().default(""),
   accountToken: z.string().default(""),
-  baseUrl: z.string().url().default("https://api.rollbar.com/api/1"),
+  baseUrl: z.string().url().default(DEFAULT_BASE_URL),
   projectId: z.number().int().positive().optional(),
 });
 

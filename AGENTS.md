@@ -11,7 +11,8 @@ For cross-toolkit conventions shared with sibling toolkits (claude/cloudflare/in
 ```bash
 bun install                                       # install workspace deps (also symlinks root .env into each package)
 vp test                                           # run all Vitest tests
-vp check                                          # lint (Oxlint) + format (Oxfmt) + typecheck
+vp check                                          # format (Oxfmt) + lint (Oxlint); no type checking
+bun run typecheck                                 # tsc --noEmit
 vp dev --filter @rollbar-toolkit/cli -- items list   # run CLI from source
 vp dev --filter @rollbar-toolkit/mcp              # run MCP server in stdio mode
 bun run build                                     # bundle to dist/rollbar-cli.js + dist/rollbar-mcp.js
@@ -71,7 +72,7 @@ Use `.agents/skills/` when the task matches a documented workflow:
 
 Before finishing any task:
 
-- Run `vp check` and fix lint/format/type failures before declaring done
+- Run `vp check` and `bun run typecheck`, and fix lint/format/type failures before declaring done
 - Run `vp test` for any SDK change; add a test alongside SDK behavior changes
 - If a check was skipped, say why
 - When CLI flags, output shape, or MCP tool surfaces change, update `README.md` and the relevant policy doc
