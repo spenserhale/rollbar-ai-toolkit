@@ -11,6 +11,6 @@
     "generate": "bun run src/index.ts"
   },
   "dependencies": {
-    "yaml": "^2.4.0"
+    "yaml": "^2.9.1"
   }
 }
