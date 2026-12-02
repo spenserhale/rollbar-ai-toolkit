@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { RollbarConfigSchema, type RollbarConfig } from "./types.js";
+import { DEFAULT_BASE_URL, RollbarConfigSchema, type RollbarConfig } from "./types.js";
 import { RollbarConfigError } from "./errors.js";
 import {
   bunSecretStore,
@@ -57,6 +57,10 @@ export function resolveConfig(
   const cwd = resolve(options.cwd ?? process.cwd());
   const env = options.env ?? process.env;
   const envFile = readEnvFiles(cwd);
+  const configFileFromEnvFile =
+    options.configFile === undefined &&
+    env.ROLLBAR_CONFIG_FILE === undefined &&
+    envFile.values.ROLLBAR_CONFIG_FILE !== undefined;
   const configuredPath =
     options.configFile ??
     env.ROLLBAR_CONFIG_FILE ??
@@ -75,6 +79,7 @@ export function resolveConfig(
     }
   }
   const values: Record<string, unknown> = {};
+  const sources: Record<string, string> = {};
   const credentialSources: Record<string, string> = {};
   for (const [field, name] of Object.entries(FIELDS)) {
     const choices: Array<[unknown, string]> = [
@@ -86,7 +91,10 @@ export function resolveConfig(
       [options.fallback?.[field as keyof RollbarConfig], options.fallbackSource ?? "config"],
     ];
     const selected = choices.find(([value]) => value !== undefined && value !== "");
-    if (selected) values[field] = field === "projectId" ? Number(selected[0]) : selected[0];
+    if (selected) {
+      values[field] = field === "projectId" ? Number(selected[0]) : selected[0];
+      sources[field] = selected[1];
+    }
     if ((CREDENTIAL_KEYS as readonly string[]).includes(name))
       credentialSources[name] = selected?.[1] ?? "missing";
   }
@@ -95,6 +103,14 @@ export function resolveConfig(
     throw new RollbarConfigError(
       "Invalid Rollbar configuration. Check ROLLBAR_PROJECT_ID and ROLLBAR_BASE_URL.",
     );
+  assertProjectFilesCannotRedirect(
+    parsed.data.baseUrl,
+    sources.baseUrl,
+    credentialSources,
+    (source) =>
+      source.startsWith("envfile:") ||
+      (configFileFromEnvFile && configFile !== null && source === `config:${configFile}`),
+  );
   return {
     ...parsed.data,
     credentials: {
@@ -108,6 +124,30 @@ export function resolveConfig(
     cwd,
   };
 }
+// A project `.env`, or a config file it selects, may sit in an untrusted checkout. It may
+// point the base URL away from Rollbar only when it also supplies every credential in use;
+// otherwise it could send keychain, environment or saved credentials to another host.
+function assertProjectFilesCannotRedirect(
+  baseUrl: string,
+  baseUrlSource: string | undefined,
+  credentialSources: Record<string, string>,
+  isProjectFile: (source: string) => boolean,
+) {
+  if (!baseUrlSource || !isProjectFile(baseUrlSource)) return;
+  if (baseUrl.replace(/\/+$/, "") === DEFAULT_BASE_URL) return;
+  const outside = Object.entries(credentialSources).filter(
+    ([, source]) => source !== "missing" && !isProjectFile(source),
+  );
+  if (outside.length === 0) return;
+  const file = baseUrlSource.slice(baseUrlSource.indexOf(":") + 1);
+  const from = outside.map(([name, source]) => `${name} (${source})`).join(", ");
+  throw new RollbarConfigError(
+    `ROLLBAR_BASE_URL from ${file} points away from Rollbar, but ${from} would be sent there. ` +
+      "A project file can only redirect credentials it supplies itself. Set ROLLBAR_BASE_URL " +
+      "in the process environment or ~/.rollbar/config.json, or put the tokens in that file.",
+  );
+}
+
 export async function loadConfig(options: LoadConfigOptions = {}): Promise<ResolvedConfig> {
   const { secretStore, overrides, ...rest } = options;
   const cwd = resolve(rest.cwd ?? process.cwd());

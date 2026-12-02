@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { resolveConfig, type SecretStore } from "@rollbar-toolkit/sdk";
 import { setCredentials, listCredentials, migrateCredentials } from "../src/lib/auth.js";
 function memory() {

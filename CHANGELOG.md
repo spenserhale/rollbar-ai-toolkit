@@ -4,11 +4,15 @@
 
 ### Changed
 
-- Development tooling moves to Vite Plus 1.8 and Vitest 5.1. Vite Plus needs Node 22.18 or newer.
+- Development tooling moves to Vite Plus 1.8 and Vitest 5.1. Vite Plus supports Node ^22.18, ^24.11 or >=26.
+- Tests import from `vite-plus/test`, so the Vitest version always matches the one Vite Plus uses.
+- Pull requests now run checks, type checks and tests in CI.
 
 ### Security
 
 - Standalone binaries no longer load `bunfig.toml` from the directory they run in. A `preload` entry there could run code.
+- Standalone binaries no longer let Bun load `.env`, `.env.local` or similar files into the process environment. Only the SDK reads `.env`, so values keep their `.env` source. Settings that were only in `.env.local` are no longer read.
+- A project `.env`, or a config file it selects, can no longer send credentials from the keychain, process environment, `--token`, user config or profiles to a non-default `ROLLBAR_BASE_URL`. Such a configuration now fails with a configuration error.
 - Vite Plus 1.8 and Vitest 5.1 resolve the open Dependabot alerts for those two packages.
 
 ## 0.3.0 — 2026-11-09

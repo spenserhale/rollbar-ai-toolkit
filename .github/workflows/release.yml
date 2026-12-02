@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # vite-plus 1.8 needs Node 22.18 or newer.
+      # vite-plus 1.8 supports Node ^22.18, ^24.11 or >=26.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -56,6 +56,7 @@ jobs:
           bun build packages/cli/src/bin.ts \
             --compile \
             --no-compile-autoload-bunfig \
+            --no-compile-autoload-dotenv \
             --minify \
             --target=${{ matrix.target }} \
             --outfile dist/rollbar-${{ matrix.suffix }}
@@ -65,6 +66,7 @@ jobs:
           bun build packages/mcp/src/index.ts \
             --compile \
             --no-compile-autoload-bunfig \
+            --no-compile-autoload-dotenv \
             --minify \
             --target=${{ matrix.target }} \
             --outfile dist/rollbar-mcp-${{ matrix.suffix }} \

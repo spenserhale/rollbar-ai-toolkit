@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "vite-plus/test";
 import type { FastMCP } from "fastmcp";
 import { resolveConfig } from "@rollbar-toolkit/sdk";
 import { registerResourceTools } from "../src/tools/resources.js";

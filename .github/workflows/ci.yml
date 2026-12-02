@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # vite-plus 1.8 supports Node ^22.18, ^24.11 or >=26.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run typecheck
+      - run: bun run test
+
+      - name: Compile binaries
+        run: |
+          bun run compile
+          # Built with Bun's defaults, so the next step can show its checks are able to fail.
+          bun build packages/cli/src/bin.ts --compile --outfile dist/rollbar-defaults
+
+      - name: Binaries ignore bunfig.toml and Bun's .env autoload
+        env:
+          ROLLBAR_KEYCHAIN: "0"
+        run: |
+          probe() {
+            dir=$(mktemp -d)
+            echo 'preload = ["./preload.ts"]' > "$dir/bunfig.toml"
+            echo 'import { writeFileSync } from "node:fs"; writeFileSync("preload-ran", "");' > "$dir/preload.ts"
+            echo 'ROLLBAR_PROJECT_TOKEN=probe' > "$dir/.env"
+            (cd "$dir" && "$GITHUB_WORKSPACE/dist/$1" config show --json) > "$dir/config.json"
+            echo "$dir"
+          }
+
+          # Bun's defaults run the preload and load .env into the process environment.
+          dir=$(probe rollbar-defaults)
+          test -e "$dir/preload-ran"
+          grep -q '"ROLLBAR_PROJECT_TOKEN": "env"' "$dir/config.json"
+
+          # Release flags: no preload, and only the SDK's own .env reader sees the file.
+          dir=$(probe rollbar)
+          test ! -e "$dir/preload-ran"
+          grep -q '"ROLLBAR_PROJECT_TOKEN": "envfile:' "$dir/config.json"

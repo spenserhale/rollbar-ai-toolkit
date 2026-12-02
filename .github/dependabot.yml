@@ -1,20 +1,13 @@
 version: 2
 updates:
-  # Bun projects need the "bun" ecosystem: the default npm updater cannot update bun.lock.
+  # The default npm updater cannot update bun.lock. GitHub documents the "bun" ecosystem as
+  # version updates only, so do not rely on this for security update PRs.
   - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "weekly"
     groups:
-      # Tests import from vitest, so it has to match the version vite-plus bundles.
-      vite-plus:
-        patterns:
-          - "vite-plus"
-          - "vitest"
       minor-and-patch:
-        exclude-patterns:
-          - "vite-plus"
-          - "vitest"
         update-types:
           - "minor"
           - "patch"
