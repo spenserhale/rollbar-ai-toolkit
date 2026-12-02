@@ -29,7 +29,7 @@ Once installed, the standalone binary can update itself:
 ```bash
 rollbar upgrade            # download & install the latest release (verifies sha256)
 rollbar upgrade --check    # report whether a newer version is available
-rollbar upgrade --version 0.3.0   # install a specific version
+rollbar upgrade --version 0.4.0   # install a specific version
 ```
 
 ### Or run with Bun

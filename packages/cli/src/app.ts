@@ -65,7 +65,7 @@ const text = {
 export const app = buildApplication(routes, {
   name: "rollbar",
   versionInfo: {
-    currentVersion: "0.3.0",
+    currentVersion: "0.4.0",
   },
   scanner: {
     // Accept --project-id (kebab) AND --projectId (camel) on input; render kebab in --help.
