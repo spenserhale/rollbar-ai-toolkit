@@ -9,7 +9,7 @@ CLI and MCP use the SDK's asynchronous `loadConfig()`. Credential precedence is:
 5. User configuration (`~/.rollbar/config.json`) and existing saved profiles.
 6. Defaults.
 
-A project `.env`, or a config file it selects with `ROLLBAR_CONFIG_FILE`, may set `ROLLBAR_BASE_URL` to anything other than `https://api.rollbar.com/api/1` only when it also supplies every credential in use. If a token would come from anywhere else (process environment, `--token`, keychain, user config or a profile), the resolver fails with a configuration error instead of sending it to that URL. Set a custom base URL in the process environment or `~/.rollbar/config.json` to use it with those credentials.
+A project `.env`, or a config file it selects with `ROLLBAR_CONFIG_FILE`, may set `ROLLBAR_BASE_URL` to anything other than `https://api.rollbar.com/api/1` only when that same file also supplies every credential in use. If a token would come from anywhere else (process environment, `--token`, keychain, another file, user config or a profile), the resolver fails with a configuration error instead of sending it to that URL. Set a custom base URL in the process environment or `~/.rollbar/config.json` to use it with those credentials.
 
 Set `ROLLBAR_CONFIG_FILE` to select a different user config path. User config fields use SDK names such as `projectToken`, `accountToken`, `baseUrl`, and `projectId`; keep secrets in the keychain instead.
 

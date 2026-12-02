@@ -184,7 +184,8 @@ Both the CLI and MCP server are thin wrappers over the SDK. All API logic lives 
 ```bash
 bun install              # Install dependencies
 vp test                  # Run tests
-vp check                 # Lint + format + type check
+vp check                 # Lint + format (no type check)
+bun run typecheck        # Type check
 
 # Dev mode
 vp dev --filter @rollbar-toolkit/cli -- items list
