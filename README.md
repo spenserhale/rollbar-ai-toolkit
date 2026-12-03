@@ -201,6 +201,17 @@ bun run compile
 npx fastmcp inspect packages/mcp/src/index.ts
 ```
 
+### Publish a release
+
+Push a `v*` tag to build and publish the GitHub release. GitHub-hosted macOS
+runners sign and notarize the CLI and MCP binaries for Apple Silicon and Intel
+before publishing the assets. The installer and `rollbar upgrade` use the signed
+standalone binaries with their release checksums.
+
+Push a `macos-signing-test-*` tag to test signing and keep the binaries as
+workflow artifacts. To start a release build manually, select its version tag
+when running the Release workflow.
+
 ## Adding a New API Operation
 
 1. Add types to `packages/sdk/src/types.ts`
