@@ -7,7 +7,7 @@
   "type": "module",
   "dependencies": {
     "@rollbar-toolkit/sdk": "workspace:*",
-    "@stricli/core": "^1.0.0",
+    "@stricli/core": "^1.3.0",
     "@toon-format/toon": "^2.2.0"
   }
 }
